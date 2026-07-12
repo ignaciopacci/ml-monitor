@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor ML — Organización Hogar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F7F6F3;--surface:#FFFFFF;--border:#E4E2DB;--border-light:#EDECEA;
+  --text:#1A1916;--text-2:#6B6960;--text-3:#9C9A94;
+  --green:#1A6B4A;--green-bg:#EAF4EE;--green-mid:#2D9E6B;
+  --amber:#92530A;--amber-bg:#FDF3E3;--red:#8B2020;--red-bg:#FDEAEA;
+  --blue:#1A3F8B;--blue-bg:#EAF0FF;
+  --radius:10px;--radius-sm:6px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;}
+.app{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:270px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+.logo{padding:0 20px 18px;border-bottom:1px solid var(--border-light);margin-bottom:14px;}
+.logo h1{font-size:15px;font-weight:600;letter-spacing:-0.3px;}
+.logo span{font-size:11px;color:var(--text-3);display:block;margin-top:2px;}
+.nav{padding:0 10px;}
+.nav-section{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;padding:0 10px;margin:14px 0 5px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;cursor:pointer;color:var(--text-2);transition:background 0.12s,color 0.12s;margin-bottom:2px;user-select:none;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--green-bg);color:var(--green);font-weight:500;}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;}
+
+/* COUNTRY SELECTOR in sidebar */
+.country-section{padding:10px;border-top:1px solid var(--border-light);margin-top:10px;}
+.country-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--text-2);transition:background 0.12s;font-family:inherit;text-align:left;}
+.country-btn:hover{background:var(--bg);}
+.country-btn.active{background:var(--green-bg);color:var(--green);font-weight:500;}
+.flag{font-size:16px;line-height:1;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-left h2{font-size:15px;font-weight:600;}
+.topbar-left p{font-size:12px;color:var(--text-3);margin-top:1px;}
+.topbar-actions{display:flex;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:opacity 0.12s,background 0.12s;font-family:inherit;}
+.btn-primary{background:var(--green);color:#fff;}
+.btn-primary:hover{opacity:0.88;}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-2);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+
+.content{flex:1;overflow-y:auto;padding:24px 28px;}
+
+/* COUNTRY BANNER */
+.country-banner{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:20px;}
+.country-banner .flag{font-size:20px;}
+.country-banner-text h3{font-size:14px;font-weight:600;}
+.country-banner-text p{font-size:12px;color:var(--text-3);}
+.country-banner .sites-count{margin-left:auto;font-size:12px;color:var(--text-3);}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:20px;background:var(--border-light);padding:3px;border-radius:var(--radius-sm);width:fit-content;}
+.tab{padding:6px 14px;border-radius:5px;font-size:13px;cursor:pointer;color:var(--text-2);transition:all 0.12s;user-select:none;}
+.tab.active{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:36px 24px;text-align:center;cursor:pointer;transition:border-color 0.15s,background 0.15s;background:var(--surface);margin-bottom:16px;}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--green-mid);background:var(--green-bg);}
+.upload-icon{font-size:30px;margin-bottom:8px;}
+.upload-title{font-size:15px;font-weight:500;margin-bottom:3px;}
+.upload-sub{font-size:12px;color:var(--text-3);}
+#fileInput{display:none;}
+
+/* PREVIEW */
+.preview-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.preview-card{position:relative;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);background:var(--surface);}
+.preview-card img{width:90px;height:90px;object-fit:cover;display:block;}
+.preview-remove{position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.55);color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.preview-label{padding:4px 6px;font-size:10px;color:var(--text-2);max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* PRODUCTS GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:20px;}
+.product-chip{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;background:var(--surface);transition:border-color 0.12s,background 0.12s;display:flex;gap:8px;align-items:flex-start;}
+.product-chip:hover{border-color:#B8B6AE;}
+.product-chip.selected{border-color:var(--green-mid);background:var(--green-bg);}
+.product-chip input{accent-color:var(--green);margin-top:2px;flex-shrink:0;}
+.chip-name{font-size:12px;font-weight:500;margin-bottom:1px;}
+.chip-code{font-size:10px;color:var(--text-3);}
+
+/* COMPETITORS GRID */
+.competitors-section{margin-bottom:20px;}
+.competitors-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.competitors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.competitor-chip{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;background:var(--surface);transition:border-color 0.12s,background 0.12s;display:flex;gap:8px;align-items:center;}
+.competitor-chip:hover{border-color:#B8B6AE;}
+.competitor-chip.selected{border-color:#4A52CC;background:#EEF0FF;}
+.competitor-chip input{accent-color:#4A52CC;flex-shrink:0;}
+.comp-name{font-size:12px;font-weight:500;}
+.comp-url{font-size:10px;color:var(--text-3);}
+.comp-badge{font-size:10px;padding:2px 6px;border-radius:20px;background:var(--border-light);color:var(--text-3);margin-left:auto;flex-shrink:0;}
+.ml-badge{background:var(--green-bg);color:var(--green);}
+.site-badge{background:#EEF0FF;color:#4A52CC;}
+
+/* RESULTS */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.results-title{font-size:15px;font-weight:600;}
+.timestamp{font-size:12px;color:var(--text-3);}
+.summary-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;flex:1;min-width:120px;}
+.stat-label{font-size:10px;color:var(--text-3);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.4px;}
+.stat-value{font-size:20px;font-weight:600;}
+.stat-value.green{color:var(--green);}
+
+.source-section{margin-bottom:20px;}
+.source-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--border-light);}
+.source-icon{font-size:16px;}
+.source-title{font-size:13px;font-weight:600;}
+.source-type-ml{color:var(--green);}
+.source-type-comp{color:#4A52CC;}
+.source-count{font-size:11px;color:var(--text-3);margin-left:auto;}
+
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);}
+thead{background:var(--bg);}
+th{font-size:10px;font-weight:600;color:var(--text-3);padding:7px 10px;text-align:left;text-transform:uppercase;letter-spacing:0.4px;border-bottom:1px solid var(--border);}
+td{padding:10px 10px;border-bottom:1px solid var(--border-light);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FAFAF8;}
+.price-cell{font-weight:600;font-size:14px;color:var(--green);white-space:nowrap;}
+.price-usd{font-size:11px;color:var(--text-3);font-weight:400;display:block;}
+.title-cell{max-width:260px;}
+.title-link{color:var(--text);text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;}
+.title-link:hover{color:var(--green);text-decoration:underline;}
+.sold-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;}
+.sold-high{background:var(--green-bg);color:var(--green);}
+.sold-mid{background:var(--amber-bg);color:var(--amber);}
+.sold-low{background:var(--border-light);color:var(--text-3);}
+
+/* AI BOX */
+.ai-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;}
+.ai-box-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:600;}
+.ai-tag{font-size:10px;padding:2px 7px;border-radius:20px;background:#EEF0FF;color:#4A52CC;font-weight:600;}
+.keywords-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.kw-tag{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);color:var(--text-2);}
+
+/* HISTORY */
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.history-label{font-size:13px;font-weight:500;}
+.history-date{font-size:11px;color:var(--text-3);margin-top:2px;}
+.history-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--green-bg);color:var(--green);}
+
+/* UTILS */
+.error-box{background:var(--red-bg);border:1px solid #F5C0C0;border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-3);}
+.empty-icon{font-size:32px;margin-bottom:10px;}
+.empty-title{font-size:14px;font-weight:500;color:var(--text-2);margin-bottom:4px;}
+.divider{border:none;border-top:1px solid var(--border-light);margin:16px 0;}
+.hidden{display:none!important;}
+
+/* LOADING */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(247,246,243,0.88);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.loading-overlay.show{display:flex;}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green-mid);border-radius:50%;animation:spin 0.75s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:15px;font-weight:500;}
+.loading-sub{font-size:12px;color:var(--text-3);}
+
+/* API KEY SCREEN */
+.apikey-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:200;align-items:center;justify-content:center;}
+.apikey-screen.show{display:flex;}
+.apikey-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:36px 40px;width:100%;max-width:440px;box-shadow:0 4px 24px rgba(0,0,0,0.06);}
+.apikey-card h2{font-size:18px;font-weight:600;margin-bottom:6px;}
+.apikey-card p{font-size:13px;color:var(--text-2);margin-bottom:24px;line-height:1.6;}
+.apikey-input-wrap{position:relative;margin-bottom:12px;}
+.apikey-input{width:100%;padding:10px 40px 10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:monospace;outline:none;transition:border-color 0.12s;background:var(--bg);}
+.apikey-input:focus{border-color:var(--green-mid);}
+.apikey-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-3);font-size:15px;}
+.apikey-hint{font-size:12px;color:var(--text-3);margin-bottom:20px;line-height:1.5;}
+.apikey-hint a{color:var(--green);text-decoration:none;}
+.apikey-hint a:hover{text-decoration:underline;}
+.apikey-status{display:none;font-size:12px;padding:8px 12px;border-radius:var(--radius-sm);margin-bottom:16px;}
+.apikey-status.ok{display:block;background:var(--green-bg);color:var(--green);}
+.apikey-status.err{display:block;background:var(--red-bg);color:var(--red);}
+
+/* KEY INDICATOR in sidebar */
+.key-indicator{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:11px;color:var(--text-3);cursor:pointer;border-radius:var(--radius-sm);margin:0 10px;}
+.key-indicator:hover{background:var(--bg);}
+.key-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
+.key-dot.ok{background:var(--green-mid);}
+
+@media(max-width:700px){.sidebar{display:none;}.content{padding:16px;}.topbar{padding:12px 16px;}}
+</style>
+</head>
+<body>
+
+<!-- API KEY SCREEN -->
+<div class="apikey-screen" id="apikeyScreen">
+  <div class="apikey-card">
+    <h2>🔑 Configurar API Key</h2>
+    <p>Para que la app funcione necesitás una API key de Anthropic. Se guarda solo en tu navegador y nunca sale de tu dispositivo.</p>
+    <div class="apikey-input-wrap">
+      <input type="password" class="apikey-input" id="apikeyInput" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+      <button class="apikey-toggle" onclick="toggleKeyVisibility()" id="keyToggleBtn">👁</button>
+    </div>
+    <div class="apikey-hint">
+      Conseguí tu key en <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> → API Keys → Create Key.<br>
+      La key empieza con <code style="background:var(--bg);padding:1px 5px;border-radius:3px;">sk-ant-</code>
+    </div>
+    <div class="apikey-status" id="apikeyStatus"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveApiKey()">Guardar y continuar</button>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Buscando...</div>
+  <div class="loading-sub" id="loadingSubText">Esto puede tomar unos segundos</div>
+</div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo">
+      <h1>📦 ML Monitor</h1>
+      <span>Organización del Hogar — LATAM</span>
+    </div>
+
+    <div class="nav">
+      <div class="nav-section">Buscar</div>
+      <div class="nav-item active" id="nav-photo" onclick="showTab('photo')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Por foto
+      </div>
+      <div class="nav-item" id="nav-catalog" onclick="showTab('catalog')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Catálogo
+      </div>
+      <div class="nav-section">Datos</div>
+      <div class="nav-item" id="nav-history" onclick="showTab('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Historial
+      </div>
+    </div>
+
+    <!-- KEY INDICATOR -->
+    <div class="key-indicator" onclick="showKeyScreen()" title="Cambiar API key">
+      <span class="key-dot" id="keyDot"></span>
+      <span id="keyLabel">API key no configurada</span>
+    </div>
+
+    <!-- COUNTRY SELECTOR -->
+    <div class="country-section">
+      <div class="nav-section">País / Mercado</div>
+      <div id="countryButtons"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 id="topbarTitle">Buscar por foto</h2>
+        <p id="topbarSub">Subí una imagen y la IA genera los keywords</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="exportBtn" onclick="exportCSV()" style="display:none">↓ CSV</button>
+        <button class="btn btn-primary" id="mainBtn" disabled>Analizar y buscar</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- COUNTRY BANNER -->
+      <div class="country-banner" id="countryBanner"></div>
+
+      <!-- TAB PHOTO -->
+      <div id="tabPhoto">
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)">
+          <div class="upload-icon">📷</div>
+          <div class="upload-title">Subí una foto del producto</div>
+          <div class="upload-sub">Arrastrá o hacé clic · JPG, PNG, WEBP · Podés subir varias</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)">
+        <div class="preview-grid" id="previewGrid"></div>
+
+        <!-- Competitor selector for photo tab -->
+        <div id="photoCompetitors"></div>
+
+        <div id="aiBox"></div>
+        <div id="photoResults"></div>
+      </div>
+
+      <!-- TAB CATALOG -->
+      <div id="tabCatalog" class="hidden">
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Seleccioná productos del catálogo y fuentes donde buscar.</p>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleAllCatalog()">Seleccionar todos</button>
+          <span id="catSelCount" style="font-size:12px;color:var(--text-3);"></span>
+        </div>
+        <div class="products-grid" id="catalogGrid"></div>
+
+        <div id="catalogCompetitors"></div>
+        <div id="catalogResults"></div>
+      </div>
+
+      <!-- TAB HISTORY -->
+      <div id="tabHistory" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div class="results-title">Historial de búsquedas</div>
+          <button class="btn btn-ghost btn-sm" onclick="clearHistory()">Limpiar</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── API KEY ───────────────────────────────────────────────────
+function getApiKey() { return localStorage.getItem('mlMonitorApiKey') || ''; }
+
+function saveApiKey() {
+  const val = document.getElementById('apikeyInput').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    showKeyStatus('La key debe empezar con sk-ant-', false);
+    return;
+  }
+  localStorage.setItem('mlMonitorApiKey', val);
+  showKeyStatus('✓ Key guardada correctamente', true);
+  setTimeout(() => {
+    document.getElementById('apikeyScreen').classList.remove('show');
+    updateKeyIndicator();
+  }, 900);
+}
+
+function showKeyScreen() {
+  const screen = document.getElementById('apikeyScreen');
+  screen.classList.add('show');
+  const existing = getApiKey();
+  if (existing) document.getElementById('apikeyInput').value = existing;
+  document.getElementById('apikeyStatus').className = 'apikey-status';
+}
+
+function toggleKeyVisibility() {
+  const inp = document.getElementById('apikeyInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function showKeyStatus(msg, ok) {
+  const el = document.getElementById('apikeyStatus');
+  el.textContent = msg;
+  el.className = 'apikey-status ' + (ok ? 'ok' : 'err');
+}
+
+function updateKeyIndicator() {
+  const key = getApiKey();
+  const dot = document.getElementById('keyDot');
+  const label = document.getElementById('keyLabel');
+  if (key) {
+    dot.classList.add('ok');
+    label.textContent = 'API key configurada ✓';
+  } else {
+    dot.classList.remove('ok');
+    label.textContent = 'API key no configurada';
+  }
+}
+
+// ── COUNTRIES & COMPETITORS ───────────────────────────────────
+const COUNTRIES = {
+  AR: {
+    name: 'Argentina',
+    flag: '🇦🇷',
+    currency: 'ARS',
+    mlSite: 'MLA',
+    mlDomain: 'mercadolibre.com.ar',
+    competitors: [
+      { id: 'marian', name: 'Marian Todo Organizado', url: 'mariantodorganizado.com', type: 'site' },
+      { id: 'organizza', name: 'Organizza', url: 'organizza.com.ar', type: 'site' },
+      { id: 'organizeit', name: 'Organize It', url: 'organizeit.com.ar', type: 'site' },
+      { id: 'tuesp', name: 'Tu Espacio Organizado', url: 'tienda.tuespacioorganizado.com.ar', type: 'site' },
+    ]
+  },
+  CL: {
+    name: 'Chile',
+    flag: '🇨🇱',
+    currency: 'CLP',
+    mlSite: 'MLC',
+    mlDomain: 'mercadolibre.cl',
+    competitors: [
+      { id: 'jooga', name: 'Jooga Hogar', url: 'joogahogar.cl', type: 'site' },
+      { id: 'casachic', name: 'CasaChic', url: 'casachic.cl', type: 'site' },
+      { id: 'falabella', name: 'Falabella Hogar', url: 'falabella.com/falabella-cl', type: 'site' },
+      { id: 'paris', name: 'Paris Home', url: 'paris.cl', type: 'site' },
+    ]
+  },
+  CO: {
+    name: 'Colombia',
+    flag: '🇨🇴',
+    currency: 'COP',
+    mlSite: 'MCO',
+    mlDomain: 'mercadolibre.com.co',
+    competitors: [
+      { id: 'homecenter', name: 'Homecenter', url: 'homecenter.falabella.com.co', type: 'site' },
+      { id: 'easy_co', name: 'Easy Colombia', url: 'easy.com.co', type: 'site' },
+      { id: 'exito', name: 'Éxito Hogar', url: 'exito.com', type: 'site' },
+      { id: 'alkosto', name: 'Alkosto', url: 'alkosto.com', type: 'site' },
+    ]
+  },
+  MX: {
+    name: 'México',
+    flag: '🇲🇽',
+    currency: 'MXN',
+    mlSite: 'MLM',
+    mlDomain: 'mercadolibre.com.mx',
+    competitors: [
+      { id: 'liverpool', name: 'Liverpool Hogar', url: 'liverpool.com.mx', type: 'site' },
+      { id: 'palacio', name: 'El Palacio de Hierro', url: 'elpalaciodehierro.com', type: 'site' },
+      { id: 'home_mx', name: 'The Home Store', url: 'thehomestore.com.mx', type: 'site' },
+      { id: 'crate_mx', name: 'Crate & Barrel MX', url: 'crateandbarrel.com.mx', type: 'site' },
+    ]
+  },
+  BR: {
+    name: 'Brasil',
+    flag: '🇧🇷',
+    currency: 'BRL',
+    mlSite: 'MLB',
+    mlDomain: 'mercadolibre.com.br',
+    competitors: [
+      { id: 'tok', name: 'Tok&Stok', url: 'tokstok.com.br', type: 'site' },
+      { id: 'etna', name: 'Etna Casa', url: 'etna.com.br', type: 'site' },
+      { id: 'leroymerlin_br', name: 'Leroy Merlin BR', url: 'leroymerlin.com.br', type: 'site' },
+      { id: 'americanas', name: 'Americanas Casa', url: 'americanas.com.br', type: 'site' },
+    ]
+  }
+};
+
+const CATALOG = [
+  { id: 'AZ005', name: 'Cesto tela placard', keywords: ['cesto organizador tela placard lino','canasto tela placard organizador'], desc: 'Lino/snow fabric ~47x28x20cm' },
+  { id: 'AZ004', name: 'Organizadores cajón non-woven (x4)', keywords: ['organizador cajon non woven set 4 piezas','organizador ropa interior cajones set x4'], desc: 'Non-woven 4 piezas' },
+  { id: 'ZZ003', name: 'Organizadores cajón cotton linen (x4)', keywords: ['organizador cajon cotton linen set','organizador tela cajones ropa interior lino'], desc: 'Cotton linen 4 piezas' },
+  { id: 'NP002', name: 'Organizador non-woven gris grande', keywords: ['organizador no tejido gris cajon placard grande'], desc: 'Non-woven gris grande' },
+  { id: 'NP005M', name: 'Organizador non-woven M', keywords: ['organizador cajon tela gris mediano 14x28'], desc: '14.5×28×12cm gris' },
+  { id: 'NP005L', name: 'Organizador non-woven L', keywords: ['organizador cajon tela gris grande 28x28'], desc: '28×28×12cm gris' },
+  { id: 'ELASTIC', name: 'Organizador cotton linen elástico', keywords: ['organizador cajon tela elastico divisor ropa'], desc: 'Cotton linen con tira elástica' },
+  { id: 'AZ006', name: 'Divisor plástico tira 25x6cm', keywords: ['divisor organizador cajon plastico tira 25cm'], desc: 'Plástico 25.5×6cm' },
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let activeCountry = 'AR';
+let currentTab = 'photo';
+let uploadedImages = [];
+let selectedCatalog = new Set();
+let selectedCompetitors = new Set(['ML']); // ML always on + selected sites
+let allResults = [];
+let searchHistory = JSON.parse(localStorage.getItem('mlMonitorHistory') || '[]');
+
+// ── INIT ──────────────────────────────────────────────────────
+function init() {
+  updateKeyIndicator();
+  if (!getApiKey()) showKeyScreen();
+  renderCountryButtons();
+  setCountry('AR');
+  renderCatalogGrid();
+  renderHistory();
+  document.getElementById('mainBtn').onclick = () => {
+    if (currentTab === 'photo') runPhotoSearch();
+    else if (currentTab === 'catalog') runCatalogSearch();
+    else showTab('photo');
+  };
+}
+
+// ── COUNTRIES ─────────────────────────────────────────────────
+function renderCountryButtons() {
+  const container = document.getElementById('countryButtons');
+  container.innerHTML = Object.entries(COUNTRIES).map(([code, c]) => `
+    <button class="country-btn ${code === activeCountry ? 'active' : ''}" id="cbtn-${code}" onclick="setCountry('${code}')">
+      <span class="flag">${c.flag}</span>
+      ${c.name}
+    </button>
+  `).join('');
+}
+
+function setCountry(code) {
+  activeCountry = code;
+  const c = COUNTRIES[code];
+  document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('cbtn-' + code);
+  if (btn) btn.classList.add('active');
+
+  // Update banner
+  const totalSites = c.competitors.length + 1; // +1 for ML
+  document.getElementById('countryBanner').innerHTML = `
+    <span class="flag">${c.flag}</span>
+    <div class="country-banner-text">
+      <h3>${c.name}</h3>
+      <p>Mercado Libre ${c.name} · ${c.competitors.length} competidores configurados</p>
+    </div>
+    <div class="sites-count">${totalSites} fuentes disponibles</div>
+  `;
+
+  // Reset competitor selection to ML only
+  selectedCompetitors = new Set(['ML']);
+  renderCompetitorSelectors();
+}
+
+function renderCompetitorSelectors(containerId) {
+  const ids = containerId ? [containerId] : ['photoCompetitors', 'catalogCompetitors'];
+  const c = COUNTRIES[activeCountry];
+
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `
+      <div class="competitors-section">
+        <div class="competitors-title">
+          🔍 Fuentes de búsqueda
+          <span style="font-size:11px;color:var(--text-3);font-weight:400;">Seleccioná dónde buscar</span>
+        </div>
+        <div class="competitors-grid">
+          <div class="competitor-chip selected" id="comp-ML" onclick="toggleComp('ML')">
+            <input type="checkbox" checked onclick="event.stopPropagation()" id="chk-ML">
+            <div>
+              <div class="comp-name">Mercado Libre ${activeCountry}</div>
+              <div class="comp-url">${c.mlDomain}</div>
+            </div>
+            <span class="comp-badge ml-badge">ML</span>
+          </div>
+          ${c.competitors.map(comp => `
+            <div class="competitor-chip ${selectedCompetitors.has(comp.id) ? 'selected' : ''}" id="comp-${comp.id}" onclick="toggleComp('${comp.id}')">
+              <input type="checkbox" ${selectedCompetitors.has(comp.id) ? 'checked' : ''} onclick="event.stopPropagation()" id="chk-${comp.id}">
+              <div>
+                <div class="comp-name">${comp.name}</div>
+                <div class="comp-url">${comp.url}</div>
+              </div>
+              <span class="comp-badge site-badge">Web</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <hr class="divider">
+    `;
+  });
+}
+
+function toggleComp(id) {
+  if (id === 'ML') return; // always on
+  if (selectedCompetitors.has(id)) selectedCompetitors.delete(id);
+  else selectedCompetitors.add(id);
+  // Sync both competitor UIs
+  ['photoCompetitors','catalogCompetitors'].forEach(containerId => {
+    const chip = document.getElementById('comp-' + id);
+    const chk = document.getElementById('chk-' + id);
+    if (chip) chip.classList.toggle('selected', selectedCompetitors.has(id));
+    if (chk) chk.checked = selectedCompetitors.has(id);
+  });
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function showTab(tab) {
+  currentTab = tab;
+  ['photo','catalog','history'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+
+  const titles = {
+    photo: ['Buscar por foto', 'Subí una imagen y la IA genera los keywords'],
+    catalog: ['Catálogo de productos', 'Seleccioná productos y fuentes donde buscar'],
+    history: ['Historial de búsquedas', 'Registros de búsquedas anteriores']
+  };
+  document.getElementById('topbarTitle').textContent = titles[tab][0];
+  document.getElementById('topbarSub').textContent = titles[tab][1];
+
+  const btn = document.getElementById('mainBtn');
+  if (tab === 'photo') {
+    btn.textContent = 'Analizar y buscar';
+    btn.disabled = uploadedImages.length === 0;
+    renderCompetitorSelectors('photoCompetitors');
+  } else if (tab === 'catalog') {
+    btn.textContent = 'Buscar seleccionados';
+    btn.disabled = selectedCatalog.size === 0;
+    renderCompetitorSelectors('catalogCompetitors');
+  } else {
+    btn.textContent = 'Nueva búsqueda';
+    btn.disabled = false;
+    renderHistory();
+  }
+}
+
+// ── FILE UPLOAD ───────────────────────────────────────────────
+function onDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('dragover'); }
+function onDragLeave() { document.getElementById('uploadZone').classList.remove('dragover'); }
+function onDrop(e) { e.preventDefault(); document.getElementById('uploadZone').classList.remove('dragover'); handleFiles(e.dataTransfer.files); }
+
+function handleFiles(files) {
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedImages.push({ name: file.name, dataUrl: e.target.result, base64: e.target.result.split(',')[1], type: file.type });
+      renderPreviews();
+      document.getElementById('mainBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPreviews() {
+  document.getElementById('previewGrid').innerHTML = uploadedImages.map((img, i) => `
+    <div class="preview-card">
+      <img src="${img.dataUrl}" alt="${img.name}">
+      <button class="preview-remove" onclick="removeImage(${i})">✕</button>
+      <div class="preview-label">${img.name}</div>
+    </div>
+  `).join('');
+}
+
+function removeImage(i) {
+  uploadedImages.splice(i, 1);
+  renderPreviews();
+  document.getElementById('mainBtn').disabled = uploadedImages.length === 0;
+  if (!uploadedImages.length) { document.getElementById('aiBox').innerHTML = ''; document.getElementById('photoResults').innerHTML = ''; }
+}
+
+// ── CATALOG GRID ──────────────────────────────────────────────
+function renderCatalogGrid() {
+  document.getElementById('catalogGrid').innerHTML = CATALOG.map(p => `
+    <div class="product-chip ${selectedCatalog.has(p.id) ? 'selected' : ''}" id="chip-${p.id}" onclick="toggleCatalog('${p.id}')">
+      <input type="checkbox" ${selectedCatalog.has(p.id) ? 'checked' : ''} onclick="event.stopPropagation()">
+      <div>
+        <div class="chip-name">${p.name}</div>
+        <div class="chip-code">${p.id} · ${p.desc}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('catSelCount').textContent = selectedCatalog.size > 0 ? `${selectedCatalog.size} seleccionados` : '';
+}
+
+function toggleCatalog(id) {
+  if (selectedCatalog.has(id)) selectedCatalog.delete(id);
+  else selectedCatalog.add(id);
+  renderCatalogGrid();
+  document.getElementById('mainBtn').disabled = selectedCatalog.size === 0;
+}
+
+function toggleAllCatalog() {
+  if (selectedCatalog.size === CATALOG.length) selectedCatalog.clear();
+  else CATALOG.forEach(p => selectedCatalog.add(p.id));
+  renderCatalogGrid();
+  document.getElementById('mainBtn').disabled = selectedCatalog.size === 0;
+}
+
+// ── CLAUDE API CALL ───────────────────────────────────────────
+async function callClaude(messages, tools) {
+  const apiKey = getApiKey();
+  if (!apiKey) { showKeyScreen(); throw new Error('Configurá tu API key primero'); }
+  const body = { model: 'claude-sonnet-4-6', max_tokens: 1000, messages };
+  if (tools) body.tools = tools;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    if (res.status === 401) { showKeyScreen(); throw new Error('API key inválida. Verificá tu key.'); }
+    throw new Error(err.error?.message || 'Error en la API de Claude');
+  }
+  return res.json();
+}
+
+// ── PHOTO SEARCH ──────────────────────────────────────────────
+async function runPhotoSearch() {
+  if (!uploadedImages.length) return;
+  const c = COUNTRIES[activeCountry];
+  showLoading('Analizando imagen con Claude...', 'Identificando producto y generando keywords');
+
+  try {
+    // Step 1: Analyze image
+    const imageContents = uploadedImages.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.type, data: img.base64 } }));
+    const analysisPrompt = `Sos experto en productos de organización del hogar importados de China para vender en ${c.name}.
+Analizá esta imagen. Respondé SOLO con JSON válido sin backticks:
+{"producto":"nombre en español","material":"material principal","color":"color","uso":"para qué sirve","keywords":["keyword 1 para buscar en ${c.name}","keyword 2","keyword 3"],"categoria":"categoría probable"}
+Los keywords deben ser exactamente los términos que usaría un comprador en ${c.name}.`;
+
+    const data = await callClaude([{ role: 'user', content: [...imageContents, { type: 'text', text: analysisPrompt }] }]);
+    let analysis;
+    try { analysis = JSON.parse((data.content?.[0]?.text || '').replace(/```json|```/g, '').trim()); }
+    catch { throw new Error('No se pudo analizar la imagen. Intentá con otra foto más clara.'); }
+
+    document.getElementById('aiBox').innerHTML = `
+      <div class="ai-box">
+        <div class="ai-box-header">🤖 Análisis de IA <span class="ai-tag">Claude Vision</span></div>
+        <div style="font-size:14px;font-weight:500;margin-bottom:3px;">${analysis.producto}</div>
+        <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">${analysis.material} · ${analysis.color} · ${analysis.uso}</div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:4px;">Keywords generados para ${c.name}:</div>
+        <div class="keywords-row">${(analysis.keywords||[]).map(k=>`<span class="kw-tag">${k}</span>`).join('')}</div>
+      </div>`;
+
+    // Step 2: Search selected sources
+    updateLoading(`Buscando en ${selectedCompetitors.size} fuentes...`, `Mercado Libre ${c.name} + competidores`);
+    const sourceResults = await searchAllSources(analysis.keywords, analysis.producto);
+    allResults = sourceResults.flatMap(s => s.items);
+    renderResults(document.getElementById('photoResults'), sourceResults, analysis.producto);
+    saveHistory('📷 ' + analysis.producto, allResults);
+    document.getElementById('exportBtn').style.display = '';
+  } catch(err) {
+    document.getElementById('photoResults').innerHTML = `<div class="error-box">❌ ${err.message}</div>`;
+  } finally { hideLoading(); }
+}
+
+// ── CATALOG SEARCH ────────────────────────────────────────────
+async function runCatalogSearch() {
+  const toSearch = CATALOG.filter(p => selectedCatalog.has(p.id));
+  if (!toSearch.length) return;
+  const c = COUNTRIES[activeCountry];
+  showLoading('Iniciando búsqueda...', `${toSearch.length} productos en ${selectedCompetitors.size} fuentes`);
+
+  const allProductResults = [];
+  allResults = [];
+
+  for (const p of toSearch) {
+    updateLoading(`Buscando: ${p.name}`, `${c.flag} ${c.name} · ${selectedCompetitors.size} fuentes`);
+    const sourceResults = await searchAllSources(p.keywords, p.name);
+    allProductResults.push({ product: p, sourceResults });
+    allResults.push(...sourceResults.flatMap(s => s.items).map(r => ({ ...r, productName: p.name, productId: p.id })));
+  }
+
+  renderCatalogResults(allProductResults);
+  saveHistory(toSearch.map(p=>p.id).join(', '), allResults);
+  document.getElementById('exportBtn').style.display = '';
+  hideLoading();
+}
+
+// ── SEARCH ENGINE ─────────────────────────────────────────────
+async function searchAllSources(keywords, productName) {
+  const c = COUNTRIES[activeCountry];
+  const sources = [];
+
+  // Always search ML
+  sources.push({ id: 'ML', name: `Mercado Libre ${c.name}`, domain: c.mlDomain, isML: true });
+
+  // Add selected competitor sites
+  c.competitors.filter(comp => selectedCompetitors.has(comp.id)).forEach(comp => {
+    sources.push({ id: comp.id, name: comp.name, domain: comp.url, isML: false });
+  });
+
+  const results = [];
+  for (const source of sources) {
+    updateLoading(`Buscando en ${source.name}...`, keywords[0]);
+    const items = await searchSource(keywords, productName, source, c);
+    results.push({ source, items });
+  }
+  return results;
+}
+
+async function searchSource(keywords, productName, source, country) {
+  const searchQuery = source.isML
+    ? `"${keywords[0]}" site:articulo.${source.domain}`
+    : `"${productName}" OR "${keywords[0]}" site:${source.domain}`;
+
+  const prompt = `Buscá en ${source.name} (${source.domain}) el producto: "${productName}".
+Query de búsqueda: ${searchQuery}
+
+Encontrá 3-5 productos reales con precios en ${country.currency}. Respondé SOLO con JSON sin backticks:
+[{"title":"título","price":15000,"sold":${source.isML ? '45' : 'null'},"url":"https://...","condition":"new"}]
+
+${source.isML ? 'Incluí el campo "sold" con unidades vendidas si aparece.' : 'Para tiendas web, "sold" puede ser null.'}
+Solo incluí resultados reales del sitio ${source.domain}. Si no encontrás nada, devolvé [].`;
+
+  const data = await callClaude(
+    [{ role: 'user', content: prompt }],
+    [{ type: 'web_search_20250305', name: 'web_search' }]
+  );
+
+  const textBlock = data.content?.find(b => b.type === 'text');
+  if (!textBlock) return [];
+  try {
+    const parsed = JSON.parse((textBlock.text || '').replace(/```json|```/g, '').trim());
+    return Array.isArray(parsed) ? parsed.map(r => ({ ...r, sourceId: source.id, sourceName: source.name, isML: source.isML })) : [];
+  } catch { return []; }
+}
+
+// ── RENDER RESULTS ────────────────────────────────────────────
+function renderResults(container, sourceResults, title) {
+  const allItems = sourceResults.flatMap(s => s.items);
+  const prices = allItems.map(r=>r.price).filter(Boolean);
+  const minP = prices.length ? Math.min(...prices) : 0;
+  const maxP = prices.length ? Math.max(...prices) : 0;
+  const c = COUNTRIES[activeCountry];
+  const now = new Date().toLocaleString('es-AR', { dateStyle:'short', timeStyle:'short' });
+  const currency = c.currency;
+
+  let html = `
+    <div class="results-header">
+      <div class="results-title">Resultados — ${title}</div>
+      <div class="timestamp">${c.flag} ${c.name} · ${now}</div>
+    </div>
+    <div class="summary-row">
+      <div class="stat-card"><div class="stat-label">Total resultados</div><div class="stat-value">${allItems.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Precio mín.</div><div class="stat-value green">${minP ? currency+' '+minP.toLocaleString('es-AR') : '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Precio máx.</div><div class="stat-value">${maxP ? currency+' '+maxP.toLocaleString('es-AR') : '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Fuentes</div><div class="stat-value">${sourceResults.length}</div></div>
+    </div>
+  `;
+
+  for (const { source, items } of sourceResults) {
+    const icon = source.isML ? '🛒' : '🌐';
+    const typeClass = source.isML ? 'source-type-ml' : 'source-type-comp';
+    html += `
+      <div class="source-section">
+        <div class="source-header">
+          <span class="source-icon">${icon}</span>
+          <span class="source-title ${typeClass}">${source.name}</span>
+          <span style="font-size:11px;color:var(--text-3);">${source.domain}</span>
+          <span class="source-count">${items.length} resultados</span>
+        </div>
+        ${items.length ? renderTable(items, source.isML, currency) : '<div style="font-size:13px;color:var(--text-3);padding:6px 0;">Sin resultados para esta fuente.</div>'}
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderCatalogResults(productResults) {
+  const area = document.getElementById('catalogResults');
+  const allItems = productResults.flatMap(r => r.sourceResults.flatMap(s => s.items));
+  const prices = allItems.map(r=>r.price).filter(Boolean);
+  const minP = prices.length ? Math.min(...prices) : 0;
+  const maxP = prices.length ? Math.max(...prices) : 0;
+  const c = COUNTRIES[activeCountry];
+  const currency = c.currency;
+  const now = new Date().toLocaleString('es-AR', { dateStyle:'short', timeStyle:'short' });
+
+  let html = `
+    <div class="results-header" style="margin-top:20px;">
+      <div class="results-title">Resultados del catálogo</div>
+      <div class="timestamp">${c.flag} ${c.name} · ${now}</div>
+    </div>
+    <div class="summary-row">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">${allItems.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Precio mín.</div><div class="stat-value green">${minP ? currency+' '+minP.toLocaleString('es-AR') : '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Precio máx.</div><div class="stat-value">${maxP ? currency+' '+maxP.toLocaleString('es-AR') : '—'}</div></div>
+      <div class="stat-card"><div class="stat-label">Productos</div><div class="stat-value">${productResults.length}</div></div>
+    </div>
+  `;
+
+  for (const { product, sourceResults } of productResults) {
+    html += `<div style="margin-bottom:24px;">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:8px;">
+        ${product.name}
+        <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--green-bg);color:var(--green);">${product.id}</span>
+      </div>`;
+    for (const { source, items } of sourceResults) {
+      const icon = source.isML ? '🛒' : '🌐';
+      html += `
+        <div class="source-section">
+          <div class="source-header">
+            <span class="source-icon">${icon}</span>
+            <span class="source-title ${source.isML ? 'source-type-ml' : 'source-type-comp'}">${source.name}</span>
+            <span class="source-count">${items.length} resultados</span>
+          </div>
+          ${items.length ? renderTable(items, source.isML, currency) : '<div style="font-size:13px;color:var(--text-3);padding:6px 0;">Sin resultados.</div>'}
+        </div>`;
+    }
+    html += '</div>';
+  }
+
+  area.innerHTML = html;
+}
+
+function renderTable(items, showSold, currency) {
+  return `<table>
+    <thead><tr>
+      <th>Producto</th>
+      <th>Precio ${currency}</th>
+      ${showSold ? '<th>Vendidos</th>' : ''}
+      <th>Estado</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+      ${items.map(r => `<tr>
+        <td class="title-cell">${r.url ? `<a class="title-link" href="${r.url}" target="_blank">${r.title}</a>` : `<span class="title-link">${r.title}</span>`}</td>
+        <td class="price-cell">${r.price ? currency+' '+Math.round(r.price).toLocaleString('es-AR') : '—'}</td>
+        ${showSold ? `<td>${soldPill(r.sold)}</td>` : ''}
+        <td style="font-size:12px;color:var(--text-3);">${r.condition==='new'?'Nuevo':r.condition==='used'?'Usado':'—'}</td>
+        <td>${r.url ? `<a href="${r.url}" target="_blank" style="color:var(--text-3);font-size:17px;text-decoration:none;">↗</a>` : ''}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function soldPill(n) {
+  if (!n) return `<span class="sold-pill sold-low">N/D</span>`;
+  if (n>=100) return `<span class="sold-pill sold-high">+${n} vendidos</span>`;
+  if (n>=10) return `<span class="sold-pill sold-mid">${n} vendidos</span>`;
+  return `<span class="sold-pill sold-low">${n} vendidos</span>`;
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function saveHistory(label, results) {
+  searchHistory.unshift({ id: Date.now(), date: new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}), country: activeCountry, label, count: results.length, results });
+  if (searchHistory.length > 30) searchHistory.pop();
+  localStorage.setItem('mlMonitorHistory', JSON.stringify(searchHistory));
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!searchHistory.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🕐</div><div class="empty-title">Sin búsquedas todavía</div><div>Hacé tu primera búsqueda para ver el historial acá</div></div>`;
+    return;
+  }
+  el.innerHTML = searchHistory.map(h => `
+    <div class="history-item">
+      <div>
+        <div class="history-label">${COUNTRIES[h.country]?.flag || ''} ${h.label}</div>
+        <div class="history-date">${h.date} · ${h.country}</div>
+      </div>
+      <span class="history-badge">${h.count} resultados</span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  if (!confirm('¿Limpiar todo el historial?')) return;
+  searchHistory = [];
+  localStorage.removeItem('mlMonitorHistory');
+  renderHistory();
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────
+function exportCSV() {
+  if (!allResults.length) return;
+  const c = COUNTRIES[activeCountry];
+  const now = new Date().toISOString().slice(0,16).replace('T','_').replace(':','-');
+  const header = ['Fecha','País','Fuente','Producto','Título','Precio '+c.currency,'Vendidos','Estado','URL'];
+  const dateStr = new Date().toLocaleString('es-AR');
+  const rows = allResults.map(r => [
+    dateStr, activeCountry, r.sourceName||'', r.productName||'Foto',
+    '"'+(r.title||'').replace(/"/g,'""')+'"',
+    r.price ? Math.round(r.price) : '', r.sold||'',
+    r.condition==='new'?'Nuevo':r.condition==='used'?'Usado':'',
+    r.url||''
+  ]);
+  const csv = [header,...rows].map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download = `ml_monitor_${activeCountry}_${now}.csv`;
+  a.click();
+}
+
+// ── LOADING ───────────────────────────────────────────────────
+function showLoading(t,s){document.getElementById('loadingText').textContent=t;document.getElementById('loadingSubText').textContent=s;document.getElementById('loadingOverlay').classList.add('show');}
+function updateLoading(t,s){document.getElementById('loadingText').textContent=t;document.getElementById('loadingSubText').textContent=s;}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show');}
+
+init();
+</script>
+</body>
+</html>
