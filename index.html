@@ -759,18 +759,20 @@ async function searchAllSources(keywords, productName) {
 }
 
 async function searchSource(keywords, productName, source, country) {
-  const searchQuery = source.isML
-    ? `"${keywords[0]}" site:articulo.${source.domain}`
-    : `"${productName}" OR "${keywords[0]}" site:${source.domain}`;
-
-  const prompt = `Buscá en ${source.name} (${source.domain}) el producto: "${productName}".
-Query de búsqueda: ${searchQuery}
-
-Encontrá 3-5 productos reales con precios en ${country.currency}. Respondé SOLO con JSON sin backticks:
-[{"title":"título","price":15000,"sold":${source.isML ? '45' : 'null'},"url":"https://...","condition":"new"}]
-
-${source.isML ? 'Incluí el campo "sold" con unidades vendidas si aparece.' : 'Para tiendas web, "sold" puede ser null.'}
-Solo incluí resultados reales del sitio ${source.domain}. Si no encontrás nada, devolvé [].`;
+  const kw = keywords[0];
+  const prompt = source.isML
+    ? `Buscá en Mercado Libre ${country.name} el producto: "${productName}". Keyword: "${kw}".
+Usá web search con query: ${kw} site:${source.domain}
+Encontrá 5 publicaciones reales con precio en ${country.currency} y cantidad vendida.
+Respondé SOLO con este JSON sin backticks ni texto extra:
+[{"title":"título del producto","price":15000,"sold":45,"url":"https://articulo.${source.domain}/...","condition":"new"}]
+Si no encontrás resultados reales devolvé [].`
+    : `Buscá en ${source.name} (${source.domain}) el producto: "${productName}".
+Usá web search con query: ${kw} site:${source.domain}
+Encontrá 3-5 productos con precio en ${country.currency}.
+Respondé SOLO con este JSON sin backticks:
+[{"title":"título","price":15000,"sold":null,"url":"https://${source.domain}/...","condition":"new"}]
+Si no encontrás nada devolvé [].`;
 
   const data = await callClaude(
     [{ role: 'user', content: prompt }],
@@ -780,7 +782,10 @@ Solo incluí resultados reales del sitio ${source.domain}. Si no encontrás nada
   const textBlock = data.content?.find(b => b.type === 'text');
   if (!textBlock) return [];
   try {
-    const parsed = JSON.parse((textBlock.text || '').replace(/```json|```/g, '').trim());
+    const text = (textBlock.text || '').replace(/```json|```/g, '').trim();
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) return [];
+    const parsed = JSON.parse(jsonMatch[0]);
     return Array.isArray(parsed) ? parsed.map(r => ({ ...r, sourceId: source.id, sourceName: source.name, isML: source.isML })) : [];
   } catch { return []; }
 }
