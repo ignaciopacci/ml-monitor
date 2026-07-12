@@ -697,8 +697,19 @@ Los keywords deben ser exactamente los términos que usaría un comprador en ${c
         <div class="ai-box-header">🤖 Análisis de IA <span class="ai-tag">Claude Vision</span></div>
         <div style="font-size:14px;font-weight:500;margin-bottom:3px;">${analysis.producto}</div>
         <div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">${analysis.material} · ${analysis.color} · ${analysis.uso}</div>
-        <div style="font-size:11px;color:var(--text-3);margin-bottom:4px;">Keywords generados para ${c.name}:</div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">Keywords generados para ${c.name}:</div>
         <div class="keywords-row">${(analysis.keywords||[]).map(k=>`<span class="kw-tag">${k}</span>`).join('')}</div>
+        <div style="margin-top:14px;border-top:1px solid var(--border-light);padding-top:12px;">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Buscar en Mercado Libre →</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${(analysis.keywords||[]).map(k=>`
+              <a href="https://listado.mercadolibre.com.ar/${encodeURIComponent(k).replace(/%20/g,'-')}#D[A:${encodeURIComponent(k)}]" 
+                target="_blank" 
+                style="display:inline-flex;align-items:center;gap:5px;padding:8px 14px;background:var(--green);color:#fff;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;">
+                🛒 ${k}
+              </a>`).join('')}
+          </div>
+        </div>
       </div>`;
 
     // Step 2: Search selected sources
